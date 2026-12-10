@@ -103,6 +103,13 @@ document.addEventListener('click', e => {
   if (asd && t.id === 'aOutAdd') { if (commitOut()) drawAdd(); else $('#aOutAmt')?.focus(); return; }
   if (asd && d.aoutdel !== undefined) { asd.out.splice(+d.aoutdel, 1); drawAdd(); return; }
   if (asd && d.adel) { const id = asd.edit, isE = asd.tab === 'exp'; asd = null; $('#sheet').hidden = true; if (isE) confirmDlg(`Xóa khoản chi ${esc(G.exps.find(x => x.id === id)?.name || 'này')}?`, 'Số tiền và người chi của khoản này sẽ mất, không hoàn tác được.', `data-dodelexp="${id}"`); else confirmDlg('Xóa khoản góp thêm quỹ?', 'Số tiền góp thêm của lần này sẽ mất, không hoàn tác được.', `data-dodeltop="${id}"`); return; }
+  if (d.dlgclose !== undefined) { closeDlg(); return; }
+  if (d.delexp || d.dodelexp) { const ex = G?.exps.find(x => x.id === +(d.delexp || d.dodelexp)); if (ex && !canExp(ex)) { closeDlg(); toast(roNote(ex)); return; }
+    if (d.delexp) { unlift(); confirmDlg(`Xóa khoản chi ${esc(ex?.name || 'này')}?`, 'Số tiền và người chi của khoản này sẽ mất, không hoàn tác được.', `data-dodelexp="${d.delexp}"`); return; }
+    closeDlg(); const tot = ex ? settleExp(G, ex).total : 0; if (ex) logAct(G, 'del', `Xóa khoản chi "${ex.name || 'chưa đặt tên'}"${tot ? ` (${fmt(tot)})` : ''}`, { n: 'd', nm: ex.name || 'chưa đặt tên', a: shareMap(G, ex), day: isoDay(ex.at) }); G.exps = G.exps.filter(x => x.id !== +d.dodelexp); save(); rerender(); toast('Đã xóa khoản chi'); return; }
+  if (d.deltop || d.dodeltop) { const a = G.fund.adds.find(x => x.id === +(d.deltop || d.dodeltop)); if (a && !canTop(a)) { closeDlg(); toast(topNote(a)); return; }
+    if (d.deltop) { unlift(); confirmDlg('Xóa khoản góp thêm quỹ?', 'Số tiền góp thêm của lần này sẽ mất, không hoàn tác được.', `data-dodeltop="${d.deltop}"`); return; }
+    closeDlg(); logAct(G, 'rm', 'Xóa một lần góp thêm quỹ'); G.fund.adds = G.fund.adds.filter(x => x.id !== +d.dodeltop); G.fund.sponsors = spons(G.fund).filter(x => x.add !== +d.dodeltop); save(); rerender(); toast('Đã xóa khoản góp'); return; }
   if (t.id === 'aOk') { if (!t.disabled) saveAdd(); return; }
   if (t.id === 'acBack') { go(adraft.from || 'home'); return; }
   if (t.id === 'acAvBtn') { adraft.name = $('#aName').value; avSheet(); return; }
