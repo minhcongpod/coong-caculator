@@ -5,6 +5,7 @@ const itemLeftX = (it, eid) => Number(it.qty) - itemUsed(G, it.id) + (((G.exps.f
 function addSheet(tab, edit){
   const mem = G.members.filter(m => !m.left), day0 = (view === 'cal' && calDay) || todayISO();
   asd = { tab, edit: null, name: '', day: day0, who: tab === 'exp' && !edit ? mem.map(m => m.id) : [], fl: [], tot: 0, use: {}, amt: {}, out: [], nw: { name: '', amt: 0 } };
+  if (tab === 'exp' && !edit && mem.length === 1) asd.fl = [{ id: mem[0].id, role: 'pay', amt: 0 }];   // POD 15/12: nhóm chỉ 1 người → người đó là người ứng tiền luôn
   if (edit && tab === 'exp') { const e = G.exps.find(x => x.id === edit); if (!e) { asd = null; return; }
     Object.assign(asd, { edit: e.id, name: e.name || '', day: isoDay(e.at), who: e.parts.filter(id => mem.some(m => m.id === id)), fl: e.flows.filter(f => f.id === FUND || isSp(f.id) || mem.some(m => m.id === f.id)).map(f => ({ ...f, ...(isSp(f.id) ? { man: true } : {}) })) });
     asd.tot = asd.fl.filter(f => f.role === 'pay').reduce(addAmt, 0);
@@ -44,7 +45,7 @@ function drawAdd(){
   const ed = !!d.edit;
   const head = `<div class="xhd"><button class="circ c44 rback" data-close aria-label="Quay lại">${svg('i-back')}</button>${ed ? `<h1>${d.ro ? (isE ? 'Chi tiết khoản chi' : 'Chi tiết góp quỹ') : isE ? 'Sửa khoản chi' : 'Sửa góp quỹ'}</h1>` : `<div class="seg" role="tablist"><button role="tab" class="${isE ? 'on' : ''}" data-atab="exp">Khoản chi</button><button role="tab" class="${isE ? '' : 'on'}" data-atab="top">Góp quỹ</button></div>`}${ed ? '<span class="hsp"></span>' : ''}</div>`;
   const nmIn = `<div class="xt"><label class="xbd" aria-label="Ngày"><b>${dd}</b><span>Th ${+mo}</span><input type="date" data-adate value="${d.day}"></label>${isE ? `<input class="xnm" id="aName2" placeholder="Nhập tên khoản chi" value="${esc(d.name)}" autocomplete="off" enterkeyhint="next" aria-label="Tên khoản chi">` : '<b class="xnm fixed">Góp quỹ</b>'}</div>`;
-  const whoR = `<div class="xr rowf" data-rowf="a:who" data-rows="2">${chip('data-awall', 1, 'Tất cả', d.who.length === mem.length && mem.length > 0, d.who.length ? `<small>${d.who.length}</small>` : `<small>${mem.length}</small>`)}${mem.map(m => chip('data-awho', m.id, m.name, d.who.includes(m.id))).join('')}${rtg('a:who')}</div>`;
+  const whoR = `<div class="xr rowf" data-rowf="a:who" data-rows="2">${mem.length < 2 ? '' : chip('data-awall', 1, 'Tất cả', d.who.length === mem.length && mem.length > 0, d.who.length ? `<small>${d.who.length}</small>` : `<small>${mem.length}</small>`)}${mem.map(m => chip('data-awho', m.id, m.name, d.who.includes(m.id))).join('')}${rtg('a:who')}</div>`;
   let c1 = `<div class="xc">${nmIn}${whoR}</div>`, c2 = '';
   if (isE) {   // Figma 510:7947: [tên, Số tiền, người ứng tiền + từng người] → [người tham gia] → [kho đồ]
     const fl = expFlows(d), auto = expAuto(d);
